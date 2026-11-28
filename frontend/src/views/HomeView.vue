@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
-  ArrowRight, BookOpen, Calendar, FolderOpen, GlassWater,
+  BookOpen, Calendar, FolderOpen, GlassWater,
   Home, Image as ImageIcon, ScrollText, Users,
 } from 'lucide-vue-next';
 import api from '../api';
