@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { RouterLink } from 'vue-router';
+import {
+  ArrowRight, BookOpen, Calendar, FolderOpen, GlassWater,
+  Home, Image as ImageIcon, ScrollText, Users,
+} from 'lucide-vue-next';
 import api from '../api';
+import { useAuthStore } from '../stores/auth';
 
 interface CarouselItem {
   _id: string;
@@ -10,6 +15,18 @@ interface CarouselItem {
   mediaType: 'image' | 'video';
   caption?: string;
 }
+
+const auth = useAuthStore();
+const mobileLinks = [
+  { to: '/', label: 'Etusivu', icon: Home },
+  { to: '/jasenet', label: 'Jäsenet', icon: Users },
+  { to: '/galleria', label: 'Kuvia', icon: ImageIcon, auth: true },
+  { to: '/tarinat', label: 'Tarinoita', icon: BookOpen, auth: true },
+  { to: '/historia', label: 'Historiikki', icon: ScrollText },
+  { to: '/juomat', label: 'Juomat', icon: GlassWater },
+  { to: '/tapahtumat', label: 'Tapahtumat', icon: Calendar, auth: true },
+  { to: '/hakemus', label: 'Hakemus', icon: FolderOpen },
+];
 
 // ── Carousel ──────────────────────────────────────────────────────────────────
 
@@ -175,7 +192,9 @@ onUnmounted(stopAuto);
 <template>
   <!-- ── Hero – carousel tai staattinen taustahehku ── -->
   <section
-    class="relative overflow-hidden min-h-[82vh] sm:min-h-[70vh] flex flex-col rounded-lg sm:rounded-2xl sm:mx-[5px] carousel-border"
+    class="relative overflow-hidden h-[50svh] min-h-[360px] max-h-[440px] w-[calc(100%-16px)] max-w-[520px] mx-auto mb-3
+           sm:h-auto sm:w-auto sm:max-w-none sm:min-h-[70vh] sm:mx-[5px] sm:mb-0
+           flex flex-col rounded-2xl sm:rounded-2xl carousel-border"
     @touchstart.passive="onTouchStart"
     @touchend.passive="onTouchEnd"
   >
@@ -206,7 +225,7 @@ onUnmounted(stopAuto);
 
     <!-- Tummentaja overlay -->
     <div v-if="hasCarousel"
-      class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/80 pointer-events-none" />
+      class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/20 to-black/85 pointer-events-none" />
 
     <!-- Staattinen taustahehku (jos ei carousel-kuvia) -->
     <div v-else class="pointer-events-none absolute inset-0 -z-10">
@@ -217,7 +236,7 @@ onUnmounted(stopAuto);
     </div>
 
     <!-- Mediabadget — hero top-left -->
-    <div class="absolute top-3 left-3 z-20 flex flex-col items-start gap-1 pointer-events-none">
+    <div class="hidden sm:flex absolute top-3 left-3 z-20 flex-col items-start gap-1 pointer-events-none">
       <!-- Tiedostokoko -->
       <div v-if="blobBytes !== null"
         class="flex items-center gap-1.5 px-2.5 py-[3px] rounded-full
@@ -259,7 +278,7 @@ onUnmounted(stopAuto);
 
     <!-- Ghost member count + jäsenpillerit — hero top-right -->
     <div v-if="memberCount !== null"
-      class="absolute top-0 right-0 z-10 flex flex-col items-end pr-5 pt-4 pointer-events-none select-none">
+      class="hidden sm:flex absolute top-0 right-0 z-10 flex-col items-end pr-5 pt-4 pointer-events-none select-none">
       <span class="text-[7rem] sm:text-[10rem] font-black leading-none text-white/[0.07] tracking-tighter"
             style="-webkit-text-stroke: 1px rgba(20, 83, 45, 0.5);">
         {{ memberCount }}
@@ -268,40 +287,23 @@ onUnmounted(stopAuto);
     </div>
 
     <!-- Sisältö -->
-    <div class="relative z-10 px-4 sm:px-8 lg:px-12 pt-16 pb-10 sm:pt-20 sm:pb-16 flex-1 flex flex-col items-center justify-center w-full">
-      <div class="inline-flex items-center gap-2 px-3 py-1 mb-5 rounded-full
-                  bg-dgreen-900/60 border border-dgreen-800/60 text-dgreen-400 text-xs font-medium backdrop-blur-sm">
-        <span class="w-1.5 h-1.5 rounded-full bg-dgreen-400 animate-pulse"></span>
-        Vuodesta 2003
-      </div>
+    <div class="relative z-10 w-full flex-1 px-4 pb-12 sm:px-8 sm:pb-16 lg:px-12 sm:pt-20
+                flex items-end sm:items-center">
+      <div class="w-full max-w-2xl sm:ml-[3vw]">
+        <div class="hidden sm:inline-flex items-center gap-2 mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-dgreen-300">
+          <span class="h-px w-7 bg-dgreen-400"></span>
+          BatMUD · vuodesta 2003
+        </div>
 
-      <h1 class="w-full text-center text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white mb-3 tracking-tight leading-tight
-                 drop-shadow-[0_2px_16px_rgba(0,0,0,0.8)]">
-        Kanniaalio<span class="text-dpurple-400">+</span>
-      </h1>
+        <h1 class="text-[2rem] sm:text-[clamp(3.25rem,8vw,7.5rem)] font-black text-white leading-[0.95] tracking-tight whitespace-nowrap
+                   drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+          Kanniaalio<span class="text-dpurple-400">+</span>
+        </h1>
 
-      <!-- Lyhyt teksti mobiilissa, pidempi isommilla näytöillä -->
-      <p class="sm:hidden text-center text-gray-400 text-sm mb-5 w-full max-w-[280px] leading-relaxed drop-shadow">
-        BatMUD-pelaajien yhteisö vuodesta 2003.
-      </p>
-      <div class="hidden sm:block rounded-2xl border border-dpurple-800/40 bg-black/30 backdrop-blur-sm
-                  px-6 py-4 max-w-xl mx-auto shadow-lg mb-2">
-        <p class="text-gray-300 text-lg sm:text-xl leading-relaxed drop-shadow">
-          BatMUD-pelaajien yhteisö (pelin paras), joka on toiminut jo vuodesta 2003. Päivän polttavat keskustelut käydään BatMUD:in puolella, mutta täällä voit tutustua jäseniin, selailla kuvia ja tarinoita sekä hakea mukaan!
+        <p class="mt-2.5 sm:mt-5 max-w-[18rem] sm:max-w-lg text-[12px] sm:text-lg leading-[1.45] text-white/75 drop-shadow">
+          BatMUD-pelaajien yhteisö vuodesta 2003.
         </p>
-      </div>
 
-      <div class="mt-5 flex items-center justify-center gap-2 flex-wrap">
-        <RouterLink to="/jasenet"
-          class="px-4 py-2 rounded-lg border border-dgreen-700/60 text-dgreen-300 text-sm font-medium
-                 hover:bg-dgreen-900/40 hover:border-dgreen-600 backdrop-blur-sm transition-colors">
-          Jäsenet
-        </RouterLink>
-        <RouterLink to="/hakemus"
-          class="px-4 py-2 rounded-lg border border-dpurple-700/60 text-dpurple-300 text-sm font-medium
-                 hover:bg-dpurple-900/40 hover:border-dpurple-600 backdrop-blur-sm transition-colors">
-          Hae jäseneksi
-        </RouterLink>
       </div>
     </div>
 
@@ -335,9 +337,20 @@ onUnmounted(stopAuto);
             : 'w-2 h-2 bg-black ring-1 ring-dgreen-900/80 hover:ring-dgreen-700'" />
       </div>
 
+      <!-- Mobiilin kilpailutanauhan pistemerkit -->
+      <div class="flex sm:hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 items-center gap-1.5">
+        <button v-for="(_, i) in carouselItems" :key="`mobile-dot-${i}`"
+          @click="goTo(i); stopAuto(); startAuto()"
+          class="h-1.5 rounded-full border-0 p-0 transition-all duration-300"
+          :class="i === activeIdx
+            ? 'w-5 bg-white/90'
+            : 'w-1.5 bg-white/35'"
+          :aria-label="`Näytä kuva ${i + 1}`" />
+      </div>
+
       <!-- Drinking glass countdown (fills from empty→full then slide changes) -->
       <div v-if="activeItem?.mediaType !== 'video'"
-        class="absolute bottom-3 right-4 z-20 opacity-75 pointer-events-none">
+        class="hidden sm:block absolute bottom-3 right-4 z-20 opacity-75 pointer-events-none">
         <svg width="30" height="42" viewBox="0 0 36 50" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <clipPath id="home-glass-clip">
@@ -372,7 +385,7 @@ onUnmounted(stopAuto);
       <!-- Caption -->
       <Transition name="caption-fade">
         <p v-if="activeItem?.caption" :key="activeItem._id"
-          class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20
+          class="hidden sm:block absolute bottom-12 left-1/2 -translate-x-1/2 z-20
                  text-xs text-white/70 whitespace-nowrap">
           {{ activeItem.caption }}
         </p>
@@ -380,9 +393,30 @@ onUnmounted(stopAuto);
     </template>
   </section>
 
+  <!-- Pikaopastus — tärkeimmät polut yhdellä rivillä -->
+  <nav aria-label="Pääsivut"
+    class="flex overflow-x-auto snap-x snap-mandatory border-y border-white/8
+           bg-neutral-950/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+           sm:justify-center sm:overflow-visible sm:bg-black/35">
+    <RouterLink
+      v-for="(l, i) in mobileLinks.filter(l => !l.auth || auth.isLoggedIn)"
+      :key="l.to"
+      :to="l.to"
+      class="group flex h-11 sm:min-h-16 shrink-0 snap-start items-center justify-center gap-1.5 px-3.5
+             text-[11px] font-medium text-gray-400 border-r border-white/[0.07]
+             transition-colors hover:text-gray-100 active:bg-white/[0.04]
+             min-w-[96px] sm:min-w-44 sm:text-xs"
+      active-class="!text-gray-100 bg-white/[0.04]"
+      exact-active-class="!text-gray-100 bg-white/[0.04]">
+      <component :is="l.icon" class="h-3.5 w-3.5 shrink-0 stroke-[1.5] text-gray-500" />
+      {{ l.label }}
+      <span v-if="i > 0 && i < 7" class="sm:hidden" />
+    </RouterLink>
+  </nav>
+
   <!-- Jäsenten nimibändi — vaaka-looppi karusellinkuvan alla -->
   <div v-if="memberList.length"
-    class="overflow-hidden border-y border-white/5 bg-black/30 py-3 select-none"
+    class="overflow-hidden border-b border-white/5 bg-black/30 py-3 select-none"
     style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
            mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)">
     <div class="ticker-band flex gap-2.5 w-max"
